@@ -1,0 +1,4 @@
+vibethinker-3b-nvfp4/
+.venv/
+*.safetensors
+*.safetensors.index.json

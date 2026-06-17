@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VibeThinker-3B NVFP4 — GB10 SM121 Benchmark Report</title>
+<style>
+:root { --bg: #1a1a2e; --card: #252540; --text: #e0e0e8; --accent: #7c8cf8; --green: #4ecb71; --red: #f05050; --orange: #f0a050; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', monospace; padding: 20px; max-width: 1000px; margin: 0 auto; line-height: 1.5; }
+h1 { font-size: 1.6rem; margin: 20px 0 10px; color: var(--accent); }
+h2 { font-size: 1.2rem; margin: 24px 0 8px; color: var(--accent); border-bottom: 1px solid #333355; padding-bottom: 4px; }
+.card { background: var(--card); border-radius: 8px; padding: 16px; margin: 12px 0; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.92rem; }
+th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #333355; }
+th { background: #2a2a40; text-align: left; }
+th:first-child, td:first-child { text-align: left; }
+.green { color: var(--green); font-weight: bold; }
+.bold { font-weight: bold; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; margin-right: 4px; }
+.tag-green { background: #1a442a; color: var(--green); }
+.tag-blue { background: #1a2a44; color: var(--accent); }
+.big-num { font-size: 2.4rem; font-weight: bold; color: var(--accent); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+.x-axis-label { fill: #8888aa; }
+@media (max-width: 700px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>VibeThinker-3B NVFP4 — GB10 SM121 Benchmark Report</h1>
+
+<div class="card">
+  <span class="tag tag-green">NVFP4 W4A4</span>
+  <span class="tag tag-blue">GB10 / SM121</span>
+  <span class="tag tag-blue">vLLM 0.23.0</span>
+  <span class="tag tag-blue">FlashInfer CUTLASS</span>
+  <p style="margin-top:8px;font-size:0.88rem;color:#888">Quantized 2026-06-16 · ModelOpt 0.44.0 · Group Size 16 · BF16 → 2.20 GB (2.6× compression)</p>
+</div>
+
+<h2>Headline Result</h2>
+
+<div class="grid-2">
+  <div class="card" style="text-align:center">
+    <div class="big-num">2.60×</div>
+    <div>c1 throughput vs BF16</div>
+    <div style="font-size:0.85rem;color:#888">71.3 vs 27.4 tok/s</div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div class="big-num">4.6×</div>
+    <div>TTFT improvement</div>
+    <div style="font-size:0.85rem;color:#888">51 vs 233 ms</div>
+  </div>
+</div>
+
+<h2>Concurrency Ramp — tg128 (output=128 tokens, prefill=2048)</h2>
+
+<div class="card">
+<table>
+  <tr><th>Concurrency</th><th>NVFP4 (tok/s)</th><th>BF16 (tok/s)</th><th>Speedup</th><th>NVFP4 TTFT</th><th>BF16 TTFT</th></tr>
+  <tr><td>c1</td><td class="bold">71.3</td><td>27.4</td><td class="green">2.60×</td><td>51 ms</td><td>233 ms</td></tr>
+  <tr><td>c2</td><td class="bold">128.0</td><td>65.5</td><td class="green">1.96×</td><td>64 ms</td><td>100 ms</td></tr>
+  <tr><td>c4</td><td class="bold">243.1</td><td>123.3</td><td class="green">1.97×</td><td>64 ms</td><td>92 ms</td></tr>
+  <tr><td>c8</td><td class="bold">423.0</td><td>219.5</td><td class="green">1.93×</td><td>67 ms</td><td>97 ms</td></tr>
+</table>
+</div>
+
+<h2>Depth Sweep — c1 tg128</h2>
+
+<div class="card">
+<table>
+  <tr><th>Context Depth</th><th>NVFP4 (tok/s)</th><th>BF16 (tok/s)</th><th>Speedup</th><th>NVFP4 TTFT</th><th>BF16 TTFT</th></tr>
+  <tr><td>d0</td><td class="bold">71.3</td><td>27.4</td><td class="green">2.60×</td><td>51 ms</td><td>233 ms</td></tr>
+  <tr><td>d4096</td><td class="bold">67.7</td><td>26.7</td><td class="green">2.54×</td><td>76 ms</td><td>285 ms</td></tr>
+  <tr><td>d8192</td><td class="bold">60.5</td><td>—</td><td>—</td><td>274 ms</td><td>—</td></tr>
+  <tr><td>d16384</td><td class="bold">56.4</td><td>—</td><td>—</td><td>383 ms</td><td>—</td></tr>
+</table>
+</div>
+
+<h2>Long Generation — tg256 c1</h2>
+
+<div class="card">
+<table>
+  <tr><th>Output Length</th><th>NVFP4 (tok/s)</th><th>BF16 (tok/s)</th><th>Speedup</th></tr>
+  <tr><td>128 tokens</td><td class="bold">71.3</td><td>27.4</td><td class="green">2.60×</td></tr>
+  <tr><td>256 tokens</td><td class="bold">72.4</td><td>—</td><td>—</td></tr>
+</table>
+</div>
+
+<h2>Key Metrics Summary</h2>
+
+<div class="grid-4">
+  <div class="card" style="text-align:center">
+    <div style="font-size:1.4rem;font-weight:bold">2.6×</div>
+    <div style="font-size:0.85rem">Compression ratio</div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="font-size:1.4rem;font-weight:bold">2.20 GB</div>
+    <div style="font-size:0.85rem">NVFP4 model size</div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="font-size:1.4rem;font-weight:bold">5.8 GB</div>
+    <div style="font-size:0.85rem">BF16 model size</div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="font-size:1.4rem;font-weight:bold">903</div>
+    <div style="font-size:0.85rem">Quantized layers</div>
+  </div>
+</div>
+
+<h2>Test Configuration</h2>
+
+<div class="card">
+<table>
+  <tr><td>Hardware</td><td>NVIDIA DGX Spark (GB10, SM121, 128 GB unified)</td></tr>
+  <tr><td>Engine</td><td>vLLM 0.23.0 (pip wheel, Python 3.12, torch 2.11.0+cu130)</td></tr>
+  <tr><td>Quantization</td><td>NVIDIA ModelOpt 0.44.0, NVFP4_DEFAULT_CFG (W4A4, group_size=16)</td></tr>
+  <tr><td>Calibration</td><td>cnn_dailymail 3.0.0, 512 samples × 1024 tokens</td></tr>
+  <tr><td>Backend</td><td>FlashInfer fp4_gemm (autotuned 16 profiles), FlashInfer attention, FP8 KV cache</td></tr>
+  <tr><td>Flags</td><td>--quantization modelopt, --kv-cache-dtype fp8, --enforce-eager, --enable-prefix-caching</td></tr>
+  <tr><td>Benchmark</td><td>vllm bench serve, random dataset, 50 prompts, ignore-eos</td></tr>
+  <tr><td>BF16 control</td><td>Same flags except --dtype bfloat16, --kv-cache-dtype auto, no quantization</td></tr>
+</table>
+</div>
+
+<h2>Architecture</h2>
+<div class="card">
+  <p>VibeThinker-3B (WeiboAI) — Qwen2.5-Coder-3B fine-tune with SSP post-training pipeline. Dense 3B, 36 layers, hidden=2048, inter=11008, GQA (16 heads, 2 KV). MIT license.</p>
+</div>
+
+<p style="text-align:center;margin:24px 0;color:#666;font-size:0.8rem">
+  Published by r0b0tlab · github.com/r0b0tlab/vibethinker-3b-nvfp4 · HF: r0b0tlab/VibeThinker-3B-NVFP4
+</p>
+
+</body>
+</html>
