@@ -9,7 +9,7 @@ ENV GPU_MEM_UTIL=0.85
 ENV MAX_MODEL_LEN=32768
 ENV MAX_NUM_SEQS=8
 
-COPY start.sh /start.sh
+COPY container/start.sh /start.sh
 RUN chmod +x /start.sh
 
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
